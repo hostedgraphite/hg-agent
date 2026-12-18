@@ -14,17 +14,17 @@ mkdir /root/.ssh
 cd /hg-agent
 virtualenv --python=/usr/bin/python3 /hg-agent.venv
 source /hg-agent.venv/bin/activate
-pip install pyinstaller==4.8    \
-            setproctitle==1.1.10  \
-            supervisor==4.2.4     \
-            psutil==5.9.0         \
-            pymongo==3.12.3       \
-            'git+ssh://git@github.com/metricfire/python-multitail2.git@master#egg=multitail2'\
-            'git+ssh://git@github.com/hostedgraphite/hg-agent-periodic.git@master#egg=hg_agent_periodic'\
-            'git+ssh://git@github.com/hostedgraphite/Diamond.git@master#egg=diamond'\
-            'git+ssh://git@github.com/hostedgraphite/hg-agent-forwarder.git@master#egg=hg_agent_forwarder'
+pip install pyinstaller==6.22.3  \
+            setproctitle==1.3.7   \
+            supervisor==4.3.0     \
+            psutil==7.2.2         \
+            pymongo==4.20.3       \
+            'git+ssh://git@github.com/metricfire/python-multitail2.git@v3.0.0#egg=multitail2'\
+            'git+ssh://git@github.com/hostedgraphite/hg-agent-periodic.git@v3.0.0#egg=hg_agent_periodic'\
+            'git+ssh://git@github.com/hostedgraphite/Diamond.git@v6.0.0#egg=diamond'\
+            'git+ssh://git@github.com/hostedgraphite/hg-agent-forwarder.git@v3.0.0#egg=hg_agent_forwarder'
 # Workaround a PyInstaller issue with namespaced packages, cf. goo.gl/CnuoMo
-touch /hg-agent.venv/lib/python3.8/site-packages/supervisor/__init__.py
+touch /hg-agent.venv/lib/python3.12/site-packages/supervisor/__init__.py
 
 pyinstaller -y data/hg-agent.spec
 

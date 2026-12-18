@@ -1,21 +1,21 @@
 NAME=hg-agent
-VERSION=2.0
+VERSION=3.0
 ARCH=amd64
 
 docker:
-	docker build -t hostedgraphite/hg-agent-build-os7-py3 .
+	docker build -t hostedgraphite/hg-agent-build-os8-py312 .
 	@echo "You can upload the image with:"
-	@echo "docker push hostedgraphite/hg-agent-build"
+	@echo "docker push hostedgraphite/hg-agent-build-os8-py312"
 	@echo "(and the right credentials!)"
 
 build:
-	docker run -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os7-py3 bash /hg-agent/build.sh $(VERSION)
+	docker run -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os8-py312 bash /hg-agent/build.sh $(VERSION)
 
 buildtest:
-	docker run -it -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os7-py3 bash
+	docker run -it -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os8-py312 bash
 
 buildlocal:
-	docker run -v $(SSH_AUTH_SOCK):/ssh-agent --env SSH_AUTH_SOCK=/ssh-agent -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os7-py3 bash /hg-agent/build.sh $(VERSION)
+	docker run -v $(SSH_AUTH_SOCK):/ssh-agent --env SSH_AUTH_SOCK=/ssh-agent -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os8-py312 bash /hg-agent/build.sh $(VERSION)
 
 package:
 	make deb
