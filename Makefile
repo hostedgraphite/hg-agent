@@ -60,6 +60,7 @@ build-rpm:
  		--force \
  		--rpm-compression bzip2 \
  		--rpm-os linux \
+ 		--rpm-rpmbuild-define "_build_id_links none" \
  		--after-install scripts/postinst.rpm \
  		--before-remove scripts/prerm.rpm \
  		--url https://www.hostedgraphite.com/ \
