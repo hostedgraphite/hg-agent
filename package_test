@@ -8,6 +8,9 @@ readonly PERIODIC_LINK="/opt/hg-agent/bin/periodic"
 
 readonly SUPERVISORD_PROCESS="supervisord"
 readonly PERIODIC_PROCESS="periodic"
+readonly DIAMOND_PROCESS="diamond"
+readonly RECEIVER_PROCESS="receiver"
+readonly FORWARDER_PROCESS="forwarder"
 
 ## Messages
 
@@ -117,13 +120,22 @@ test_postinstall() {
     waiting postinstall 10
 
     is_symlink "$SUPERVISORD_LINK" \
-        || fail postinstall "expected symlink $SSUPERVISORD_LINK"
+        || fail postinstall "expected symlink $SUPERVISORD_LINK"
 
     is_running "$SUPERVISORD_PROCESS" \
         || fail postinstall "expected process for $SUPERVISORD_PROCESS"
 
     is_running "$PERIODIC_PROCESS" \
         || fail postinstall "expected process for $PERIODIC_PROCESS"
+
+    is_running "$DIAMOND_PROCESS" \
+        || fail postinstall "expected process for $DIAMOND_PROCESS"
+
+    is_running "$RECEIVER_PROCESS" \
+        || fail postinstall "expected process for $RECEIVER_PROCESS"
+
+    is_running "$FORWARDER_PROCESS" \
+        || fail postinstall "expected process for $FORWARDER_PROCESS"
 
     succeed postinstall
 }
@@ -164,6 +176,15 @@ test_postremove() {
 
     ! is_running "$PERIODIC_PROCESS" \
         || fail postremove "unexpected process for $PERIODIC_PROCESS"
+
+    ! is_running "$DIAMOND_PROCESS" \
+        || fail postremove "unexpected process for $DIAMOND_PROCESS"
+
+    ! is_running "$RECEIVER_PROCESS" \
+        || fail postremove "unexpected process for $RECEIVER_PROCESS"
+
+    ! is_running "$FORWARDER_PROCESS" \
+        || fail postremove "unexpected process for $FORWARDER_PROCESS"
 
     succeed postremove
 }
