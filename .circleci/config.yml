@@ -1,9 +1,9 @@
-version: 2.0
+version: 2.1
 jobs:
 
   build_packages:
     machine:
-      image: ubuntu-2204:current
+      image: ubuntu-2404:current
     environment:
       CIRCLE_ARTIFACTS: /tmp/artifacts
 
@@ -16,6 +16,7 @@ jobs:
       - run: sudo apt-get -f install
       - run: sudo apt-get install -y rpm
       - run: gem install fpm
+      - run: echo "export PATH=\"$(ruby -e 'print Gem.bindir'):\$PATH\"" >> "$BASH_ENV"
       - run: make build
       - run: make deb
       - run: make rpm
@@ -29,7 +30,7 @@ jobs:
 
   upload_packages:
     machine:
-      image: ubuntu-2204:current
+      image: ubuntu-2404:current
     environment:
       CIRCLE_ARTIFACTS: /tmp/artifacts
 

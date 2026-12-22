@@ -1,21 +1,21 @@
 NAME=hg-agent
-VERSION=2.0
+VERSION=3.0
 ARCH=amd64
 
 docker:
-	docker build -t hostedgraphite/hg-agent-build-os7-py3 .
+	docker build -t hostedgraphite/hg-agent-build-os8-py312 .
 	@echo "You can upload the image with:"
-	@echo "docker push hostedgraphite/hg-agent-build"
+	@echo "docker push hostedgraphite/hg-agent-build-os8-py312"
 	@echo "(and the right credentials!)"
 
 build:
-	docker run -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os7-py3 bash /hg-agent/build.sh $(VERSION)
+	docker run -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os8-py312 bash /hg-agent/build.sh $(VERSION)
 
 buildtest:
-	docker run -it -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os7-py3 bash
+	docker run -it -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os8-py312 bash
 
 buildlocal:
-	docker run -v $(SSH_AUTH_SOCK):/ssh-agent --env SSH_AUTH_SOCK=/ssh-agent -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os7-py3 bash /hg-agent/build.sh $(VERSION)
+	docker run -v $(SSH_AUTH_SOCK):/ssh-agent --env SSH_AUTH_SOCK=/ssh-agent -v $(HOME)/.ssh:/root/ssh_copy -v $(PWD):/hg-agent hostedgraphite/hg-agent-build-os8-py312 bash /hg-agent/build.sh $(VERSION)
 
 package:
 	make deb
@@ -60,6 +60,7 @@ build-rpm:
  		--force \
  		--rpm-compression bzip2 \
  		--rpm-os linux \
+ 		--rpm-rpmbuild-define "_build_id_links none" \
  		--after-install scripts/postinst.rpm \
  		--before-remove scripts/prerm.rpm \
  		--url https://www.hostedgraphite.com/ \
@@ -79,15 +80,13 @@ shell_lint:
 	docker run -v $(PWD):/hg-agent koalaman/shellcheck /hg-agent/package_test
 
 package_test:
-	make -C targets/centos7 test
-	make -C targets/centos8 test
-	make -C targets/debian-buster test
-	make -C targets/debian-bullseye test
+	make -C targets/almalinux-8 test
+	make -C targets/almalinux-9 test
+	make -C targets/almalinux-10 test
 	make -C targets/debian-bookworm test
-	make -C targets/ubuntu-16.04 test
-	make -C targets/ubuntu-18.04 test
-	make -C targets/ubuntu-20.04 test
+	make -C targets/debian-trixie test
 	make -C targets/ubuntu-22.04 test
+	make -C targets/ubuntu-24.04 test
 
 deb-upload:
 	package_cloud push hostedgraphite/$(NAME)/$(DISTRO) /tmp/artifacts/out/deb/$(INIT)/$(NAME)_$(VERSION)_$(ARCH).deb
@@ -96,14 +95,12 @@ rpm-upload:
 	package_cloud push hostedgraphite/$(NAME)/$(DISTRO) /tmp/artifacts/out/rpm/$(INIT)/$(NAME)-$(VERSION).$(ARCH).rpm
 
 package-upload:
-	make deb-upload DISTRO=debian/buster   INIT=systemd
-	make deb-upload DISTRO=debian/bullseye INIT=systemd
 	make deb-upload DISTRO=debian/bookworm INIT=systemd
-	make deb-upload DISTRO=ubuntu/xenial   INIT=systemd
-	make deb-upload DISTRO=ubuntu/bionic   INIT=systemd
-	make deb-upload DISTRO=ubuntu/focal    INIT=systemd
+	make deb-upload DISTRO=debian/trixie   INIT=systemd
 	make deb-upload DISTRO=ubuntu/jammy    INIT=systemd
-	make rpm-upload DISTRO=el/7 INIT=systemd
+	make deb-upload DISTRO=ubuntu/noble    INIT=systemd
 	make rpm-upload DISTRO=el/8 INIT=systemd
+	make rpm-upload DISTRO=el/9 INIT=systemd
+	make rpm-upload DISTRO=el/10 INIT=systemd
 
 .PHONY: docker build package deb build-deb rpm build-rpm shell_lint package_test deb-upload rpm-upload package-upload

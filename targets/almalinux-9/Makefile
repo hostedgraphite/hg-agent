@@ -1,6 +1,6 @@
 include ../test.mk
 
-PKG=deb
+PKG=rpm
 INIT=systemd
 test:
 	make target_test
