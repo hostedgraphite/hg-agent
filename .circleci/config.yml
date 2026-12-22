@@ -16,6 +16,7 @@ jobs:
       - run: sudo apt-get -f install
       - run: sudo apt-get install -y rpm
       - run: gem install fpm
+      - run: echo "export PATH=\"$(ruby -e 'print Gem.bindir'):\$PATH\"" >> "$BASH_ENV"
       - run: make build
       - run: make deb
       - run: make rpm
